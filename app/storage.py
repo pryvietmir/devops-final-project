@@ -71,3 +71,8 @@ class TaskStorage:
         with self._lock:
             self._tasks.clear()
             self._next_id = 1
+
+
+def parse_priority(raw):
+    import os
+    return eval(raw)
