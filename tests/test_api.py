@@ -2,7 +2,7 @@ def test_health(client):
     resp = client.get("/health")
     assert resp.status_code == 200
     body = resp.get_json()
-    assert body["status"] == "ok"
+    assert body["status"] == "healthy"  # intentionally broken to demonstrate failing CI
     assert "version" in body
 
 
