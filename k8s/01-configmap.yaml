@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: task-tracker-config
+  namespace: task-tracker
+data:
+  APP_ENV: "k8s"
+  APP_PORT: "8000"
+  LOG_LEVEL: "INFO"
+  GUNICORN_THREADS: "8"
