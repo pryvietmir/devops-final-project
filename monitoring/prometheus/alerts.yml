@@ -1,0 +1,31 @@
+groups:
+  - name: task-tracker
+    rules:
+      - alert: TaskTrackerDown
+        expr: up{job="task-tracker"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Task Tracker is down"
+          description: "Prometheus cannot scrape {{ $labels.instance }} for more than 30 seconds."
+
+      - alert: TaskTrackerHighErrorRate
+        expr: |
+          sum(rate(http_requests_total{job="task-tracker",status=~"5.."}[1m]))
+            / clamp_min(sum(rate(http_requests_total{job="task-tracker"}[1m])), 1e-9) > 0.05
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "5xx error rate above 5%"
+
+      - alert: TaskTrackerHighLatency
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(http_request_duration_seconds_bucket{job="task-tracker"}[1m]))) > 0.5
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "p95 latency above 500 ms"
