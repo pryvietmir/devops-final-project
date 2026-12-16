@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Secrets / local config
+.env
+*.env
+!.env.example
+*.pem
+*.key
+
+# Load test raw output (summary is committed)
+loadtest/results/raw/
+jmeter.log
+
+# IDE
+.idea/
+.vscode/
+.DS_Store
