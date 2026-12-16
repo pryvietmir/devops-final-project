@@ -2,7 +2,7 @@
 
 **Проект:** построение DevOps-процесса для REST-сервиса Task Tracker
 **Автор:** Матвей Дружинин
-**Репозиторий:** https://github.com/OWNER/devops-final-project
+**Репозиторий:** https://github.com/pryvietmir/devops-final-project
 
 Ниже собраны прямые ссылки на доказательства выполнения всех обязательных требований
 (раздел 7 задания) и выбранных расширений.
@@ -11,14 +11,14 @@
 
 | № | Требование | Доказательство |
 |---|---|---|
-| 1 | Код в публичном Git-репозитории | [github.com/OWNER/devops-final-project](https://github.com/OWNER/devops-final-project), [история коммитов](https://github.com/OWNER/devops-final-project/commits/main), [ветки](https://github.com/OWNER/devops-final-project/branches) |
+| 1 | Код в публичном Git-репозитории | [github.com/pryvietmir/devops-final-project](https://github.com/pryvietmir/devops-final-project), [история коммитов](https://github.com/pryvietmir/devops-final-project/commits/main), [ветки](https://github.com/pryvietmir/devops-final-project/branches) |
 | 2 | Нет секретов в репозитории | [.gitignore](.gitignore), [.env.example](.env.example), [раздел 2](#2-отсутствие-секретов) |
 | 3 | README с инструкцией по запуску | [README → Быстрый старт](README.md#быстрый-старт-docker-compose) |
 | 4 | ≥ 2 HTTP-эндпоинта, включая `/health` | [README → Примеры запросов](README.md#примеры-запросов), [scripts/smoke_test.sh](scripts/smoke_test.sh) |
-| 5 | CI при push/PR в `main` | [Вкладка Actions](https://github.com/OWNER/devops-final-project/actions), [ci.yml](.github/workflows/ci.yml) |
+| 5 | CI при push/PR в `main` | [Вкладка Actions](https://github.com/pryvietmir/devops-final-project/actions), [ci.yml](.github/workflows/ci.yml) |
 | 6 | Статический анализ | [Ruff в pyproject.toml](pyproject.toml), job `lint` в [ci.yml](.github/workflows/ci.yml), [раздел 6](#6-статический-анализ) |
 | 7 | Запуск одной командой `docker compose up` | [docker-compose.yml](docker-compose.yml), [Dockerfile](Dockerfile) |
-| 8 | Образ версионирован и опубликован | [GHCR-пакет](https://github.com/OWNER/devops-final-project/pkgs/container/devops-final-project), [Releases](https://github.com/OWNER/devops-final-project/releases), [раздел 8](#8-версионирование-и-публикация) |
+| 8 | Образ версионирован и опубликован | [GHCR-пакет](https://github.com/pryvietmir/devops-final-project/pkgs/container/devops-final-project), [Releases](https://github.com/pryvietmir/devops-final-project/releases), [раздел 8](#8-версионирование-и-публикация) |
 | 9 | Метрики и дашборд в Grafana | [prometheus.yml](monitoring/prometheus/prometheus.yml), [grafana/dashboards](monitoring/grafana/dashboards/task-tracker.json), [скриншот](docs/screenshots/grafana-dashboard.png) |
 | 10 | Нагрузочное тестирование с отчётом | [load_test.jmx](loadtest/load_test.jmx), [SUMMARY.md](loadtest/results/SUMMARY.md) |
 
@@ -26,7 +26,7 @@
 
 ## 1. Исходный код в Git
 
-- Публичный репозиторий: https://github.com/OWNER/devops-final-project
+- Публичный репозиторий: https://github.com/pryvietmir/devops-final-project
 - Работа велась в ветках (`feature/*`, `ci/*`, `monitoring/*` и т. д.), которые сливались в `main`
   merge-коммитами — это видно в `git log --graph`.
 - Приложение написано с нуля (Python 3.12 + Flask), готовый проект не использовался.
@@ -85,9 +85,10 @@ All 9 checks passed against http://localhost:8000
   `docker` (сборка, smoke-тест, `docker save`, публикация в GHCR).
 - Артефакты каждого запуска: `ruff-report`, `test-reports` (JUnit + coverage),
   `docker-image-<version>` (образ в `.tar.gz`).
-- История запусков: https://github.com/OWNER/devops-final-project/actions
-- **Падение CI при ошибке:** в ветке `demo/failing-test` намеренно сломан тест — запуск красный,
-  job `docker` не выполняется: CI_FAIL_RUN_URL
+- История запусков: https://github.com/pryvietmir/devops-final-project/actions
+- **Падение CI при ошибке:** в ветке `demo/failing-test` намеренно сломан тест. Pull Request
+  [#1](https://github.com/pryvietmir/devops-final-project/pull/1) показывает красный CI: job `test`
+  падает, а job `docker` (сборка и публикация образа) не запускается. PR не сливается.
 
 ## 6. Статический анализ
 
@@ -95,8 +96,9 @@ All 9 checks passed against http://localhost:8000
   `S` из Bandit), конфигурация — секция `[tool.ruff]` в [pyproject.toml](pyproject.toml).
 - В CI выполняются `ruff check --output-format=github` (замечания появляются аннотациями в коде
   PR и на странице запуска) и `ruff format --check`; JSON-отчёт сохраняется артефактом `ruff-report`.
-- **Пример аннотаций:** ветка `demo/lint-error` с неиспользуемым импортом и небезопасным вызовом —
-  запуск с аннотациями Ruff: LINT_FAIL_RUN_URL
+- **Пример аннотаций:** ветка `demo/lint-error` с неиспользуемым импортом (`F401`) и вызовом
+  `eval` (`S307`). В Pull Request [#2](https://github.com/pryvietmir/devops-final-project/pull/2/files)
+  замечания Ruff видны аннотациями прямо в diff, job `lint` красный. PR не сливается.
 - Найденные и исправленные проблемы в ходе разработки:
   - `UP017` (`datetime.UTC` alias) — не применимо: проект поддерживает Python 3.10, где `datetime.UTC`
     отсутствует, поэтому `target-version = "py310"`;
@@ -126,10 +128,14 @@ task-tracker Up 20 seconds (healthy)
 - SemVer, релиз = git-тег `vX.Y.Z` (+ GitHub Release через [release.yml](.github/workflows/release.yml)).
 - Теги образа: `X.Y.Z`, `X.Y`, `latest` (main), `sha-<commit>` — связь образа с исходным кодом.
   Также `org.opencontainers.image.revision` = полный SHA коммита.
-- Пакет: https://github.com/OWNER/devops-final-project/pkgs/container/devops-final-project
+- Пакет: https://github.com/pryvietmir/devops-final-project/pkgs/container/devops-final-project
 
-```
-GHCR_PULL_OUTPUT
+```bash
+docker pull ghcr.io/pryvietmir/devops-final-project:1.0.0
+docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' \
+  ghcr.io/pryvietmir/devops-final-project:1.0.0      # SHA коммита, из которого собран образ
+APP_IMAGE=ghcr.io/pryvietmir/devops-final-project APP_VERSION=1.0.0 docker compose up -d --no-build
+curl -s localhost:8000/health                   # {"status":"ok",...,"version":"1.0.0"}
 ```
 
 - Альтернатива без реестра: артефакт CI `docker-image-<version>` (`docker load < file.tar.gz`).
@@ -207,8 +213,11 @@ Service (NodePort). Развёрнуто в kind, продемонстриров
 
 Изменение кода → CI → сборка образа → запуск → метрики:
 [README → Демонстрация полного цикла](README.md#демонстрация-полного-цикла).
-Пример: коммит CYCLE_COMMIT_URL → [запуск CI](CYCLE_RUN_URL) → образ
-`ghcr.io/OWNER/devops-final-project:CYCLE_TAG` → `docker compose up -d --no-build` → метрики в Grafana.
+Пример: коммит в `main` → [запуск CI](https://github.com/pryvietmir/devops-final-project/actions/workflows/ci.yml)
+→ образ `ghcr.io/pryvietmir/devops-final-project:sha-<commit>` / `latest` в
+[GHCR](https://github.com/pryvietmir/devops-final-project/pkgs/container/devops-final-project)
+→ `APP_IMAGE=ghcr.io/pryvietmir/devops-final-project APP_VERSION=latest docker compose up -d --no-build`
+→ `./loadtest/run_load_test.sh` → метрики в Grafana.
 
 ## Известные проблемы
 

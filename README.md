@@ -1,6 +1,6 @@
 # Task Tracker — DevOps-процесс для REST-сервиса
 
-[![CI](https://github.com/OWNER/devops-final-project/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/devops-final-project/actions/workflows/ci.yml)
+[![CI](https://github.com/pryvietmir/devops-final-project/actions/workflows/ci.yml/badge.svg)](https://github.com/pryvietmir/devops-final-project/actions/workflows/ci.yml)
 
 Итоговый проект по дисциплине «DevOps». Сервис **Task Tracker** — простой REST API для управления
 списком задач (CRUD). Бизнес-логика минимальна: основной упор сделан на DevOps-процесс — Git, CI,
@@ -31,7 +31,7 @@
 flowchart LR
     dev[Разработчик] -- git push / PR --> gh[GitHub]
     gh --> ci[GitHub Actions<br/>Ruff · pytest · pip-audit<br/>docker build · smoke test]
-    ci -- docker push --> ghcr[(GHCR<br/>ghcr.io/OWNER/devops-final-project)]
+    ci -- docker push --> ghcr[(GHCR<br/>ghcr.io/pryvietmir/devops-final-project)]
     ghcr -- docker pull --> compose
 
     subgraph compose[Docker Compose]
@@ -137,7 +137,7 @@ http_requests_total{endpoint="/health",method="GET",status="200"} 1.0
 Требования: Docker 24+ и Docker Compose v2 (`docker compose`; также работает `docker-compose`).
 
 ```bash
-git clone https://github.com/OWNER/devops-final-project.git
+git clone https://github.com/pryvietmir/devops-final-project.git
 cd devops-final-project
 cp .env.example .env            # необязательно: без .env используются значения по умолчанию
 docker compose up -d            # собирает образ приложения и поднимает app + Prometheus + Grafana
@@ -148,7 +148,7 @@ docker compose ps               # task-tracker должен быть в сост
 Запуск уже опубликованного образа из GHCR вместо локальной сборки:
 
 ```bash
-APP_IMAGE=ghcr.io/OWNER/devops-final-project APP_VERSION=1.0.0 docker compose up -d --no-build
+APP_IMAGE=ghcr.io/pryvietmir/devops-final-project APP_VERSION=1.0.0 docker compose up -d --no-build
 ```
 
 | Сервис | URL | Учётные данные |
@@ -168,7 +168,7 @@ APP_IMAGE=ghcr.io/OWNER/devops-final-project APP_VERSION=1.0.0 docker compose up
 | Переменная | По умолчанию | Назначение |
 |---|---|---|
 | `APP_VERSION` | `1.0.0` | Версия (тег образа, отдаётся в `/health`) |
-| `APP_IMAGE` | `task-tracker` | Имя образа (для GHCR: `ghcr.io/OWNER/devops-final-project`) |
+| `APP_IMAGE` | `task-tracker` | Имя образа (для GHCR: `ghcr.io/pryvietmir/devops-final-project`) |
 | `APP_ENV` | `dev` | Окружение |
 | `APP_PORT` | `8000` | Порт приложения |
 | `LOG_LEVEL` | `INFO` | Уровень логирования |
@@ -234,10 +234,10 @@ flowchart LR
 и `org.opencontainers.image.version`, а также поле `version` в ответе `/health`.
 
 ```bash
-docker pull ghcr.io/OWNER/devops-final-project:1.0.0
+docker pull ghcr.io/pryvietmir/devops-final-project:1.0.0
 docker inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' \
-  ghcr.io/OWNER/devops-final-project:1.0.0
-docker run --rm -p 8000:8000 ghcr.io/OWNER/devops-final-project:1.0.0
+  ghcr.io/pryvietmir/devops-final-project:1.0.0
+docker run --rm -p 8000:8000 ghcr.io/pryvietmir/devops-final-project:1.0.0
 ```
 
 Выпуск новой версии:
@@ -245,7 +245,7 @@ docker run --rm -p 8000:8000 ghcr.io/OWNER/devops-final-project:1.0.0
 ```bash
 # 1. поднять версию в pyproject.toml и app/__init__.py, закоммитить
 git tag -a v1.1.0 -m "Release v1.1.0"
-git push origin v1.1.0          # CI соберёт и опубликует ghcr.io/OWNER/devops-final-project:1.1.0
+git push origin v1.1.0          # CI соберёт и опубликует ghcr.io/pryvietmir/devops-final-project:1.1.0
 ```
 
 Локальное сохранение и загрузка образа без реестра (также доступно как артефакт CI):
@@ -339,9 +339,9 @@ kubectl -n task-tracker rollout undo deploy/task-tracker   # откат
 1. Создать ветку, изменить код (например, добавить поле в ответ `/health`), обновить тест.
 2. `git push` и открыть Pull Request → в Actions запускаются `lint`, `test`, `security`, `docker`;
    замечания Ruff отображаются аннотациями прямо в PR.
-3. Слить PR в `main` → CI публикует `ghcr.io/OWNER/devops-final-project:latest` и `sha-<sha>`;
+3. Слить PR в `main` → CI публикует `ghcr.io/pryvietmir/devops-final-project:latest` и `sha-<sha>`;
    для релиза поставить тег `vX.Y.Z`.
-4. На целевой машине: `APP_IMAGE=ghcr.io/OWNER/devops-final-project APP_VERSION=latest docker compose up -d --no-build`.
+4. На целевой машине: `APP_IMAGE=ghcr.io/pryvietmir/devops-final-project APP_VERSION=latest docker compose up -d --no-build`.
 5. `./scripts/smoke_test.sh` и/или `./loadtest/run_load_test.sh` → открыть Grafana и увидеть
    рост RPS, время ответа и новую версию в `/health`.
 
